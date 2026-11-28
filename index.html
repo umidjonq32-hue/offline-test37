@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offline-Scan AI Pro — Internetsiz Test Tekshiruvchi</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1e40af" />
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-light: #eff6ff;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #0f172a; padding-bottom: 40px; }
+    header {
+      background: var(--primary); color: white; padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    .badge {
+      background: #dcfce7; color: #166534; font-size: 0.75rem;
+      font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    }
+    .container { max-width: 760px; margin: 14px auto; padding: 0 12px; }
+    .install-banner {
+      background: #dbeafe; border: 1px solid #93c5fd; color: #1e3a8a;
+      padding: 10px 14px; border-radius: 12px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .exam-bar {
+      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px;
+      padding: 10px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap;
+      gap: 8px; align-items: center; justify-content: space-between;
+    }
+    .exam-bar select {
+      flex: 1; min-width: 180px; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid #94a3b8; font-weight: 700; font-size: 0.95rem;
+    }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 10px; border: none; border-radius: 10px; background: #e2e8f0;
+      font-weight: 600; cursor: pointer; font-size: 0.9rem;
+    }
+    .tab-btn.active { background: var(--primary); color: white; }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 14px;
+    }
+    .hidden { display: none !important; }
+    .camera-select-bar {
+      display: flex; gap: 8px; align-items: center; margin-bottom: 12px;
+      background: #f8fafc; padding: 8px 12px; border-radius: 10px; border: 1px solid #e2e8f0;
+    }
+    .camera-select-bar select {
+      flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1;
+      font-size: 0.9rem; font-weight: 600; background: white;
+    }
+    .camera-box {
+      position: relative; width: 100%; max-width: 400px; margin: 0 auto;
+      aspect-ratio: 8 / 11; background: #000; border-radius: 12px; overflow: hidden;
+    }
+    video, canvas#resultCanvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .guide-overlay {
+      position: absolute; inset: 0; pointer-events: none;
+      border: 3px dashed rgba(34, 197, 94, 0.85); border-radius: 12px;
+    }
+    .corner-hint {
+      position: absolute; width: 28px; height: 28px; border: 4px solid #22c55e;
+    }
+    .c-tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+    .c-tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+    .c-bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+    .c-br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 15px; font-weight: 600;
+      cursor: pointer; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-sm { padding: 7px 11px; font-size: 0.82rem; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-outline { background: #e2e8f0; color: #1e293b; }
+
+    .q-count-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--primary-light); padding: 10px 14px; border-radius: 10px;
+      margin-bottom: 14px; border: 1px solid #bfdbfe;
+    }
+    .q-count-bar input[type="number"] {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid #93c5fd;
+      font-weight: 700; font-size: 1rem; width: 72px; text-align: center;
+    }
+    .key-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 10px; }
+    .key-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #f8fafc; padding: 8px 12px; border-radius: 8px; border: 1px solid #e2e8f0;
+    }
+    .opt-group button {
+      width: 30px; height: 30px; border-radius: 50%; border: 1px solid #94a3b8;
+      background: white; font-weight: 700; cursor: pointer; margin-left: 4px;
+    }
+    .opt-group button.selected { background: var(--primary); color: white; border-color: var(--primary); }
+    input[type="text"] {
+      width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 1rem; margin: 10px 0;
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px;
+    }
+    .stat-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 10px; text-align: center;
+    }
+    .stat-box .val { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+    .stat-box .lbl { font-size: 0.78rem; color: #475569; margin-top: 2px; }
+    .hard-q-box {
+      background: #fef3c7; border: 1px solid #fcd34d; color: #92400e;
+      padding: 10px 12px; border-radius: 10px; font-size: 0.88rem; margin-bottom: 14px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 10px 6px; text-align: left; }
+    th { background: #f8fafc; }
+    .score-pill {
+      padding: 4px 10px; border-radius: 8px; font-weight: 700; color: white;
+      background: var(--success); display: inline-block;
+    }
+    .score-pill.low { background: var(--danger); }
+    .align-status {
+      text-align: center; font-size: 0.82rem; font-weight: 600;
+      padding: 6px; border-radius: 8px; margin-bottom: 8px;
+    }
+    .align-ok { background: #dcfce7; color: #166534; }
+    .align-warn { background: #fef3c7; color: #92400e; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Offline-Scan AI Pro</h1>
+  <span class="badge">100% OFFLINE</span>
+</header>
+
+<div class="container">
+  <!-- TELEFONGA O'RNATISH TUGMASI (PWA) -->
+  <div id="installBanner" class="install-banner hidden">
+    <span style="font-size:0.86rem; font-weight:600;">Ilovani telefonga o‘rnatib, internetsiz ishlating:</span>
+    <button class="btn btn-sm btn-primary" onclick="installPWA()">O‘rnatish</button>
+  </div>
+
+  <!-- FAN / SINF TANLASH PANELI -->
+  <div class="exam-bar">
+    <select id="examSelect" onchange="switchExam(this.value)"></select>
+    <div style="display:flex; gap:6px;">
+      <button class="btn btn-sm btn-primary" onclick="createNewExam()">+ Yangi test</button>
+      <button class="btn btn-sm btn-outline" onclick="renameCurrentExam()">Nomini o‘zgartirish</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteCurrentExam()">O‘chirish</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('scan', this)">1. Skanerlash</button>
+    <button class="tab-btn" onclick="switchTab('keys', this)">2. Kalit & Varaq</button>
+    <button class="tab-btn" onclick="switchTab('results', this)">3. Tahlil (<span id="countBadge">0</span>)</button>
+  </div>
+
+  <!-- 1. SKANERLASH OYNASI -->
+  <div id="tab-scan" class="card">
+    <div class="camera-select-bar">
+      <label for="cameraSelect" style="font-size:0.86rem; font-weight:700; white-space:nowrap;">Kamera:</label>
+      <select id="cameraSelect" onchange="onCameraChange()">
+        <option value="environment">Orqa kamera (Asosiy)</option>
+        <option value="user">Old kamera (Selfie)</option>
+      </select>
+      <button class="btn btn-sm btn-outline" onclick="refreshCameraList()">Yangilash</button>
+    </div>
+
+    <div id="alignStatusBanner" class="align-status hidden"></div>
+
+    <div class="camera-box" id="cameraWrapper">
+      <video id="video" autoplay playsinline></video>
+      <div class="guide-overlay">
+        <div class="corner-hint c-tl"></div>
+        <div class="corner-hint c-tr"></div>
+        <div class="corner-hint c-bl"></div>
+        <div class="corner-hint c-br"></div>
+      </div>
+    </div>
+
+    <div class="camera-box hidden" id="resultWrapper">
+      <canvas id="resultCanvas" width="800" height="1100"></canvas>
+    </div>
+
+    <div id="scanActions" class="btn-row">
+      <button class="btn btn-primary" onclick="startCamera()">Kamerani yoqish</button>
+      <button class="btn btn-success" onclick="captureAndGrade()">Varaqni tekshirish</button>
+      <label class="btn btn-outline">
+        Rasmdan yuklash
+        <input type="file" accept="image/*" hidden onchange="gradeUploadedFile(event)" />
+      </label>
+    </div>
+
+    <div id="saveBox" class="hidden" style="margin-top: 14px; border-top: 1px solid #e2e8f0; padding-top: 12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:1.1rem;">Natija: <span id="liveScoreText">0/10</span></strong>
+        <span id="livePercentBadge" class="score-pill">0%</span>
+      </div>
+      <input type="text" id="studentNameInput" placeholder="O'quvchi F.I.Sh ni kiriting..." />
+      <div class="btn-row">
+        <button class="btn btn-success" onclick="saveCurrentResult()">Jadvalga saqlash</button>
+        <button class="btn btn-outline" onclick="resetScanner()">Keyingi varaq</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. JAVOBLAR KALITI VA BLANKA -->
+  <div id="tab-keys" class="card hidden">
+    <div class="q-count-bar">
+      <label for="questionCountInput"><strong>Savollar soni (5 – 20):</strong></label>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <input type="range" id="questionCountSlider" min="5" max="20" value="10" oninput="updateQuestionCount(this.value)" />
+        <input type="number" id="questionCountInput" min="5" max="20" value="10" onchange="updateQuestionCount(this.value)" />
+      </div>
+    </div>
+
+    <h3 style="margin-top:0;">To‘g‘ri javoblar kaliti (<span id="keyTitleCount">10</span> ta savol)</h3>
+    <div class="key-grid" id="keyGrid"></div>
+
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="btn btn-primary" onclick="downloadBlankSheet()">Test varaqasini yuklab olish (PNG)</button>
+    </div>
+    <p style="font-size:0.82rem; color:#475569; margin-bottom:0;">
+      * Varaq burchaklaridagi 4 ta qora kvadrat kesilmasdan kadrga tushsa, qiyshiq yoki burchak ostida olingan rasm avtomatik tekislanadi.
+    </p>
+  </div>
+
+  <!-- 3. SINF TAHLILI VA NATIJALAR -->
+  <div id="tab-results" class="card hidden">
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="val" id="statAvg">0%</div>
+        <div class="lbl">Sinf o‘rtacha bali</div>
+      </div>
+      <div class="stat-box">
+        <div class="val" id="statMax">0%</div>
+        <div class="lbl">Eng yuqori natija</div>
+      </div>
+      <div class="stat-box">
+        <div class="val" id="statTotalStudents">0</div>
+        <div class="lbl">Tekshirilganlar</div>
+      </div>
+    </div>
+
+    <div id="hardQuestionBox" class="hard-q-box hidden"></div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0;">O‘quvchilar reytingi</h3>
+      <button class="btn btn-success btn-sm" onclick="exportCSV()">Excel (CSV) yuklash</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>O‘rin</th>
+          <th>O‘quvchi</th>
+          <th>Ball</th>
+          <th>Foiz</th>
+        </tr>
+      </thead>
+      <tbody id="resultsTableBody"></tbody>
+    </table>
+
+    <div class="btn-row">
+      <button class="btn btn-outline btn-sm" onclick="clearResults()">Ushbu test natijalarini tozalash</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="rawCanvas" class="hidden"></canvas>
+<canvas id="workCanvas" width="800" height="1100" class="hidden"></canvas>
+
+<script>
+  // --- PWA SERVICE WORKER VA O'RNATISH ---
+  let deferredPrompt = null;
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('installBanner').classList.remove('hidden');
+  });
+
+  async function installPWA() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installBanner').classList.add('hidden');
+  }
+
+  // --- KAMERA TANLASH VA BOSHQARISH ---
+  let stream = null;
+  let availableCameras = [];
+
+  async function refreshCameraList(selectedDeviceId = null) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      availableCameras = devices.filter(d => d.kind === 'videoinput');
+      const sel = document.getElementById('cameraSelect');
+
+      if (availableCameras.length > 0 && availableCameras.some(c => c.label)) {
+        const prevVal = selectedDeviceId || sel.value;
+        sel.innerHTML = availableCameras.map((cam, idx) => {
+          const name = cam.label || `Kamera #${idx + 1}`;
+          return `<option value="${cam.deviceId}">${name}</option>`;
+        }).join('');
+
+        if (availableCameras.some(c => c.deviceId === prevVal)) {
+          sel.value = prevVal;
+        } else {
+          const backCam = availableCameras.find(c => /back|rear|environment/i.test(c.label));
+          if (backCam) sel.value = backCam.deviceId;
+        }
+      }
+    } catch (e) {}
+  }
+
+  async function startCamera() {
+    try {
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+      }
+      const selectedVal = document.getElementById('cameraSelect').value;
+      let videoConstraints = { width: { ideal: 1280 }, height: { ideal: 1760 } };
+
+      if (selectedVal === 'environment' || selectedVal === 'user') {
+        videoConstraints.facingMode = selectedVal;
+      } else if (selectedVal) {
+        videoConstraints.deviceId = { exact: selectedVal };
+      }
+
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: videoConstraints,
+        audio: false
+      });
+
+      const videoEl = document.getElementById('video');
+      videoEl.srcObject = stream;
+
+      const activeTrack = stream.getVideoTracks()[0];
+      const activeId = activeTrack ? activeTrack.getSettings().deviceId : null;
+      await refreshCameraList(activeId);
+
+      resetScanner();
+    } catch (e) {
+      alert("Tanlangan kamerani ochib bo'lmadi. Boshqa kamerani tanlang yoki 'Rasmdan yuklash' tugmasidan foydalaning.");
+    }
+  }
+
+  function onCameraChange() {
+    if (stream) startCamera();
+  }
+
+  // --- ASOSIY ILOVA LOGIKASI ---
+  const OPTIONS = ['A', 'B', 'C', 'D'];
+  const STORAGE_KEY = 'offline_scan_exams_v2';
+
+  let store = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+    activeId: 'exam_1',
+    exams: {
+      exam_1: {
+        id: 'exam_1',
+        title: '8-A Sinf — Fizika (1-chorak)',
+        questionCount: 10,
+        answerKey: [1, 2, 0, 3, 1, 0, 2, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        results: []
+      }
+    }
+  };
+
+  let lastScan = null;
+
+  function saveStore() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  }
+
+  function getActiveExam() {
+    return store.exams[store.activeId];
+  }
+
+  function renderExamSelector() {
+    const sel = document.getElementById('examSelect');
+    sel.innerHTML = Object.values(store.exams).map(ex =>
+      `<option value="${ex.id}" ${ex.id === store.activeId ? 'selected' : ''}>${ex.title} (${ex.questionCount} savol)</option>`
+    ).join('');
+  }
+
+  function switchExam(id) {
+    store.activeId = id;
+    saveStore();
+    syncUIWithExam();
+  }
+
+  function createNewExam() {
+    const title = prompt("Yangi test yoki sinf nomini kiriting (masalan: 9-B Matematika):");
+    if (!title || !title.trim()) return;
+    const id = 'exam_' + Date.now();
+    store.exams[id] = {
+      id,
+      title: title.trim(),
+      questionCount: 10,
+      answerKey: Array(20).fill(0),
+      results: []
+    };
+    store.activeId = id;
+    saveStore();
+    syncUIWithExam();
+  }
+
+  function renameCurrentExam() {
+    const ex = getActiveExam();
+    const newTitle = prompt("Yangi nom kiriting:", ex.title);
+    if (!newTitle || !newTitle.trim()) return;
+    ex.title = newTitle.trim();
+    saveStore();
+    renderExamSelector();
+  }
+
+  function deleteCurrentExam() {
+    const keys = Object.keys(store.exams);
+    if (keys.length <= 1) {
+      alert("Kamida bitta test bazada qolishi kerak.");
+      return;
+    }
+    const ex = getActiveExam();
+    if (!confirm(`"${ex.title}" va uning barcha natijalarini o'chirasizmi?`)) return;
+    delete store.exams[ex.id];
+    store.activeId = Object.keys(store.exams)[0];
+    saveStore();
+    syncUIWithExam();
+  }
+
+  function syncUIWithExam() {
+    const ex = getActiveExam();
+    renderExamSelector();
+    document.getElementById('questionCountSlider').value = ex.questionCount;
+    document.getElementById('questionCountInput').value = ex.questionCount;
+    document.getElementById('keyTitleCount').textContent = ex.questionCount;
+    document.getElementById('countBadge').textContent = ex.results.length;
+    renderKeyEditor();
+    renderResultsAndStats();
+    resetScanner();
+  }
+
+  function updateQuestionCount(val) {
+    let n = parseInt(val);
+    if (isNaN(n)) n = 10;
+    n = Math.max(5, Math.min(20, n));
+    const ex = getActiveExam();
+    ex.questionCount = n;
+    saveStore();
+    syncUIWithExam();
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['scan', 'keys', 'results'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+    });
+    if (name === 'results') renderResultsAndStats();
+  }
+
+  function renderKeyEditor() {
+    const ex = getActiveExam();
+    const grid = document.getElementById('keyGrid');
+    grid.innerHTML = '';
+    for (let qIdx = 0; qIdx < ex.questionCount; qIdx++) {
+      const ans = ex.answerKey[qIdx];
+      const div = document.createElement('div');
+      div.className = 'key-item';
+      div.innerHTML = `<strong>${qIdx + 1}-savol:</strong>`;
+      const grp = document.createElement('div');
+      grp.className = 'opt-group';
+      OPTIONS.forEach((opt, optIdx) => {
+        const b = document.createElement('button');
+        b.textContent = opt;
+        if (ans === optIdx) b.classList.add('selected');
+        b.onclick = () => {
+          ex.answerKey[qIdx] = optIdx;
+          saveStore();
+          renderKeyEditor();
+        };
+        grp.appendChild(b);
+      });
+      div.appendChild(grp);
+      grid.appendChild(div);
+    }
+  }
+
+  // --- YUQORI ANIQLIKDAGI KVADRAT MARKER ANIQLASH VA AVTOMATIK TEKISLASH ---
+  function detectCornersAndWarp(rawCanvas, targetCanvas) {
+    const origW = rawCanvas.width;
+    const origH = rawCanvas.height;
+    const rawCtx = rawCanvas.getContext('2d');
+    const origData = rawCtx.getImageData(0, 0, origW, origH).data;
+
+    // 1. Tezkor va aniq tahlil uchun kichraytirilgan ishchi nusxa (max 600px)
+    const scale = Math.min(1, 600 / Math.max(origW, origH));
+    const sw = Math.round(origW * scale);
+    const sh = Math.round(origH * scale);
+
+    const smallCanvas = document.createElement('canvas');
+    smallCanvas.width = sw;
+    smallCanvas.height = sh;
+    const sCtx = smallCanvas.getContext('2d');
+    sCtx.drawImage(rawCanvas, 0, 0, sw, sh);
+    const sData = sCtx.getImageData(0, 0, sw, sh).data;
+
+    // 2. O'rtacha yorug'lik asosida moslashuvchan chegara (Adaptive Threshold)
+    let lumSum = 0;
+    const gray = new Uint8Array(sw * sh);
+    for (let i = 0, p = 0; i < sData.length; i += 4, p++) {
+      const l = (sData[i] * 77 + sData[i + 1] * 150 + sData[i + 2] * 29) >> 8;
+      gray[p] = l;
+      lumSum += l;
+    }
+    const meanLum = lumSum / (sw * sh);
+    const threshold = Math.max(60, Math.min(145, meanLum * 0.62));
+
+    const bin = new Uint8Array(sw * sh);
+    for (let i = 0; i < gray.length; i++) {
+      bin[i] = gray[i] < threshold ? 1 : 0;
+    }
+
+    // 3. Connected Components (Blob Detection) orqali barcha qora kvadrat nomzodlarni topish
+    const visited = new Uint8Array(sw * sh);
+    const blobs = [];
+    const stack = new Int32Array(sw * sh);
+
+    const minArea = (sw * sh) * 0.0004; // Juda mayda nuqtalarni rad etish
+    const maxArea = (sw * sh) * 0.03;   // Juda katta soyalarni rad etish
+
+    for (let y = 2; y < sh - 2; y++) {
+      for (let x = 2; x < sw - 2; x++) {
+        const startIdx = y * sw + x;
+        if (bin[startIdx] === 1 && visited[startIdx] === 0) {
+          let top = 0;
+          stack[top++] = startIdx;
+          visited[startIdx] = 1;
+
+          let count = 0;
+          let sumX = 0, sumY = 0;
+          let minX = x, maxX = x, minY = y, maxY = y;
+
+          while (top > 0) {
+            const curr = stack[--top];
+            const cy = (curr / sw) | 0;
+            const cx = curr - cy * sw;
+
+            count++;
+            sumX += cx;
+            sumY += cy;
+            if (cx < minX) minX = cx;
+            if (cx > maxX) maxX = cx;
+            if (cy < minY) minY = cy;
+            if (cy > maxY) maxY = cy;
+
+            // 4-qo'shni piksellar
+            if (cx > 0 && bin[curr - 1] === 1 && visited[curr - 1] === 0) {
+              visited[curr - 1] = 1; stack[top++] = curr - 1;
+            }
+            if (cx < sw - 1 && bin[curr + 1] === 1 && visited[curr + 1] === 0) {
+              visited[curr + 1] = 1; stack[top++] = curr + 1;
+            }
+            if (cy > 0 && bin[curr - sw] === 1 && visited[curr - sw] === 0) {
+              visited[curr - sw] = 1; stack[top++] = curr - sw;
+            }
+            if (cy < sh - 1 && bin[curr + sw] === 1 && visited[curr + sw] === 0) {
+              visited[curr + sw] = 1; stack[top++] = curr + sw;
+            }
+          }
+
+          if (count >= minArea && count <= maxArea) {
+            const bw = maxX - minX + 1;
+            const bh = maxY - minY + 1;
+            const aspect = bw / bh;
+            const fillRatio = count / (bw * bh);
+
+            // Kvadratga yaqin (nisbat 0.55..1.8) va ichi to'la bo'yalgan (fillRatio > 0.62) shakllarni ajratish
+            if (aspect >= 0.55 && aspect <= 1.8 && fillRatio >= 0.62) {
+              blobs.push({
+                x: (sumX / count) / scale,
+                y: (sumY / count) / scale,
+                area: count,
+                fillRatio
+              });
+            }
+          }
+        }
+      }
+    }
+
+    // 4. Har bir burchak uchun eng mos kvadrat markerni tanlash
+    const pickCornerBlob = (targetX, targetY) => {
+      let best = null;
+      let bestDist = Infinity;
+      for (const b of blobs) {
+        const dx = b.x - targetX;
+        const dy = b.y - targetY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = b;
+        }
+      }
+      // Burchakdan rasm diagonalining 42% dan uzoqda bo'lmasligi kerak
+      const maxAllowedDist = Math.hypot(origW, origH) * 0.42;
+      return bestDist <= maxAllowedDist ? best : null;
+    };
+
+    const tl = pickCornerBlob(0, 0);
+    const tr = pickCornerBlob(origW, 0);
+    const bl = pickCornerBlob(0, origH);
+    const br = pickCornerBlob(origW, origH);
+
+    const tCtx = targetCanvas.getContext('2d');
+
+    // 4 ta burchak unikal va to'g'ri tartibda ekanini tekshirish
+    if (!tl || !tr || !bl || !br ||
+        tl === tr || tl === bl || tl === br || tr === bl || tr === br || bl === br) {
+      tCtx.drawImage(rawCanvas, 0, 0, 800, 1100);
+      return false;
+    }
+
+    // 5. Perspective Transform (Bilinear interpolatsiya bilan silliq tekislash)
+    const srcPts = [tl, tr, br, bl];
+    const dstPts = [
+      { x: 50, y: 50 },
+      { x: 750, y: 50 },
+      { x: 750, y: 1050 },
+      { x: 50, y: 1050 }
+    ];
+
+    const H = computeHomography(dstPts, srcPts);
+    const dstImg = tCtx.createImageData(800, 1100);
+    const dData = dstImg.data;
+
+    for (let y = 0; y < 1100; y++) {
+      for (let x = 0; x < 800; x++) {
+        const denom = H[6] * x + H[7] * y + 1;
+        const sx = (H[0] * x + H[1] * y + H[2]) / denom;
+        const sy = (H[3] * x + H[4] * y + H[5]) / denom;
+
+        const dIdx = (y * 800 + x) * 4;
+        const x0 = sx | 0;
+        const y0 = sy | 0;
+
+        if (x0 >= 0 && x0 < origW - 1 && y0 >= 0 && y0 < origH - 1) {
+          const fx = sx - x0;
+          const fy = sy - y0;
+          const w00 = (1 - fx) * (1 - fy);
+          const w10 = fx * (1 - fy);
+          const w01 = (1 - fx) * fy;
+          const w11 = fx * fy;
+
+          const i00 = (y0 * origW + x0) * 4;
+          const i10 = i00 + 4;
+          const i01 = i00 + origW * 4;
+          const i11 = i01 + 4;
+
+          dData[dIdx]     = origData[i00] * w00 + origData[i10] * w10 + origData[i01] * w01 + origData[i11] * w11;
+          dData[dIdx + 1] = origData[i00 + 1] * w00 + origData[i10 + 1] * w10 + origData[i01 + 1] * w01 + origData[i11 + 1] * w11;
+          dData[dIdx + 2] = origData[i00 + 2] * w00 + origData[i10 + 2] * w10 + origData[i01 + 2] * w01 + origData[i11 + 2] * w11;
+          dData[dIdx + 3] = 255;
+        } else {
+          dData[dIdx] = dData[dIdx + 1] = dData[dIdx + 2] = 255;
+          dData[dIdx + 3] = 255;
+        }
+      }
+    }
+    tCtx.putImageData(dstImg, 0, 0);
+    return true;
+  }
+
+  function computeHomography(src, dst) {
+    const A = [];
+    const B = [];
+    for (let i = 0; i < 4; i++) {
+      const x = src[i].x, y = src[i].y;
+      const u = dst[i].x, v = dst[i].y;
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]);
+      B.push(u);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y]);
+      B.push(v);
+    }
+    for (let i = 0; i < 8; i++) {
+      let maxRow = i;
+      for (let k = i + 1; k < 8; k++) {
+        if (Math.abs(A[k][i]) > Math.abs(A[maxRow][i])) maxRow = k;
+      }
+      [A[i], A[maxRow]] = [A[maxRow], A[i]];
+      [B[i], B[maxRow]] = [B[maxRow], B[i]];
+      for (let k = i + 1; k < 8; k++) {
+        const c = A[k][i] / A[i][i];
+        for (let j = i; j < 8; j++) A[k][j] -= c * A[i][j];
+        B[k] -= c * B[i];
+      }
+    }
+    const h = Array(8).fill(0);
+    for (let i = 7; i >= 0; i--) {
+      let sum = B[i];
+      for (let j = i + 1; j < 8; j++) sum -= A[i][j] * h[j];
+      h[i] = sum / A[i][i];
+    }
+    return h;
+  }
+
+  function getQuestionCoords(qIdx, total) {
+    if (total <= 10) {
+      const startY = 200;
+      const rowGap = total <= 7 ? 105 : 78;
+      return {
+        labelX: 120,
+        startOptX: 220,
+        colGap: 120,
+        y: startY + qIdx * rowGap,
+        radius: 22
+      };
+    } else {
+      const isRightCol = qIdx >= 10;
+      const row = qIdx % 10;
+      const startY = 200;
+      const rowGap = 78;
+      return {
+        labelX: isRightCol ? 425 : 65,
+        startOptX: isRightCol ? 495 : 135,
+        colGap: 62,
+        y: startY + row * rowGap,
+        radius: 19
+      };
+    }
+  }
+
+  function captureAndGrade() {
+    const video = document.getElementById('video');
+    if (!video.videoWidth) {
+      alert("Avval 'Kamerani yoqish' tugmasini bosing yoki tayyor rasm yuklang.");
+      return;
+    }
+    const raw = document.getElementById('rawCanvas');
+    raw.width = video.videoWidth;
+    raw.height = video.videoHeight;
+    raw.getContext('2d').drawImage(video, 0, 0);
+    runFullPipeline(raw);
+  }
+
+  function gradeUploadedFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const img = new Image();
+    img.onload = () => {
+      const raw = document.getElementById('rawCanvas');
+      raw.width = img.width;
+      raw.height = img.height;
+      raw.getContext('2d').drawImage(img, 0, 0);
+      runFullPipeline(raw);
+    };
+    img.src = URL.createObjectURL(file);
+  }
+
+  function runFullPipeline(rawCanvas) {
+    const work = document.getElementById('workCanvas');
+    const isWarped = detectCornersAndWarp(rawCanvas, work);
+
+    const banner = document.getElementById('alignStatusBanner');
+    banner.classList.remove('hidden', 'align-ok', 'align-warn');
+    if (isWarped) {
+      banner.textContent = "4 ta burchak markeri aniqlandi — javob varog'i avtomatik tekislandi!";
+      banner.classList.add('align-ok');
+    } else {
+      banner.textContent = "4 burchak markeri to'liq ko'rinmadi — varaqni kadrga to'liqroq sig'diring.";
+      banner.classList.add('align-warn');
+    }
+
+    processGradedSheet(work);
+  }
+
+  function processGradedSheet(sourceCanvas) {
+    const ex = getActiveExam();
+    const qTotal = ex.questionCount;
+    const resCanvas = document.getElementById('resultCanvas');
+    const ctx = resCanvas.getContext('2d');
+    ctx.drawImage(sourceCanvas, 0, 0, 800, 1100);
+
+    const imgData = ctx.getImageData(0, 0, 800, 1100).data;
+
+    // Varaq yorug'ligiga moslashuvchan chegara hisoblash (soya tushganda ham adashmaslik uchun)
+    let pageLumSum = 0, sampleCount = 0;
+    for (let y = 180; y < 950; y += 15) {
+      for (let x = 80; x < 720; x += 15) {
+        const idx = (y * 800 + x) * 4;
+        pageLumSum += (imgData[idx] + imgData[idx + 1] + imgData[idx + 2]) / 3;
+        sampleCount++;
+      }
+    }
+    const adaptiveDarkLimit = Math.min(155, Math.max(85, (pageLumSum / sampleCount) * 0.68));
+
+    let score = 0;
+    const questionStatus = [];
+
+    for (let q = 0; q < qTotal; q++) {
+      const coords = getQuestionCoords(q, qTotal);
+      const scanR = coords.radius - 3;
+      const minDarkThreshold = Math.round(Math.PI * scanR * scanR * 0.25);
+
+      let maxDark = 0;
+      let selectedOpt = -1;
+
+      for (let opt = 0; opt < 4; opt++) {
+        const cx = coords.startOptX + opt * coords.colGap;
+        const cy = coords.y;
+        let darkPixels = 0;
+
+        for (let dy = -scanR; dy <= scanR; dy++) {
+          for (let dx = -scanR; dx <= scanR; dx++) {
+            if (dx * dx + dy * dy <= scanR * scanR) {
+              const px = cx + dx;
+              const py = cy + dy;
+              const idx = (py * 800 + px) * 4;
+              const brightness = (imgData[idx] + imgData[idx + 1] + imgData[idx + 2]) / 3;
+              if (brightness < adaptiveDarkLimit) darkPixels++;
+            }
+          }
+        }
+        if (darkPixels > maxDark) {
+          maxDark = darkPixels;
+          selectedOpt = opt;
+        }
+      }
+
+      const correctOpt = ex.answerKey[q];
+      const corX = coords.startOptX + correctOpt * coords.colGap;
+      const drawR = coords.radius + 3;
+
+      if (maxDark > minDarkThreshold && selectedOpt !== -1) {
+        const selX = coords.startOptX + selectedOpt * coords.colGap;
+        if (selectedOpt === correctOpt) {
+          score++;
+          questionStatus.push(true);
+          drawCircle(ctx, selX, coords.y, drawR, '#16a34a', 5);
+        } else {
+          questionStatus.push(false);
+          drawCircle(ctx, selX, coords.y, drawR, '#dc2626', 5);
+          drawCircle(ctx, corX, coords.y, drawR, '#16a34a', 3);
+        }
+      } else {
+        questionStatus.push(false);
+        drawCircle(ctx, corX, coords.y, drawR, '#eab308', 4);
+      }
+    }
+
+    const percent = Math.round((score / qTotal) * 100);
+    lastScan = { score, total: qTotal, percent, questionStatus };
+
+    document.getElementById('cameraWrapper').classList.add('hidden');
+    document.getElementById('resultWrapper').classList.remove('hidden');
+    document.getElementById('saveBox').classList.remove('hidden');
+    document.getElementById('liveScoreText').textContent = `${score} / ${qTotal}`;
+    const badge = document.getElementById('livePercentBadge');
+    badge.textContent = `${percent}%`;
+    badge.className = 'score-pill' + (percent < 60 ? ' low' : '');
+    document.getElementById('studentNameInput').value = `O'quvchi #${ex.results.length + 1}`;
+  }
+
+  function drawCircle(ctx, x, y, r, color, lineWidth) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  }
+
+  function resetScanner() {
+    document.getElementById('resultWrapper').classList.add('hidden');
+    document.getElementById('saveBox').classList.add('hidden');
+    document.getElementById('alignStatusBanner').classList.add('hidden');
+    document.getElementById('cameraWrapper').classList.remove('hidden');
+  }
+
+  function saveCurrentResult() {
+    if (!lastScan) return;
+    const ex = getActiveExam();
+    const name = document.getElementById('studentNameInput').value.trim() || `O'quvchi #${ex.results.length + 1}`;
+    ex.results.push({
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      name,
+      score: lastScan.score,
+      total: lastScan.total,
+      percent: lastScan.percent,
+      questionStatus: lastScan.questionStatus
+    });
+    saveStore();
+    document.getElementById('countBadge').textContent = ex.results.length;
+    resetScanner();
+  }
+
+  function renderResultsAndStats() {
+    const ex = getActiveExam();
+    const list = ex.results;
+    const totalStudents = list.length;
+
+    document.getElementById('statTotalStudents').textContent = totalStudents;
+
+    if (totalStudents === 0) {
+      document.getElementById('statAvg').textContent = '0%';
+      document.getElementById('statMax').textContent = '0%';
+      document.getElementById('hardQuestionBox').classList.add('hidden');
+      document.getElementById('resultsTableBody').innerHTML =
+        '<tr><td colspan="4" style="text-align:center; color:#64748b;">Hali natijalar saqlanmagan.</td></tr>';
+      return;
+    }
+
+    const avg = Math.round(list.reduce((acc, r) => acc + r.percent, 0) / totalStudents);
+    const max = Math.max(...list.map(r => r.percent));
+    document.getElementById('statAvg').textContent = `${avg}%`;
+    document.getElementById('statMax').textContent = `${max}%`;
+
+    const errorCounts = Array(ex.questionCount).fill(0);
+    list.forEach(r => {
+      if (r.questionStatus) {
+        r.questionStatus.forEach((isCorrect, idx) => {
+          if (!isCorrect && idx < errorCounts.length) errorCounts[idx]++;
+        });
+      }
+    });
+    const maxErr = Math.max(...errorCounts);
+    const hardBox = document.getElementById('hardQuestionBox');
+    if (maxErr > 0) {
+      const hardestQs = errorCounts
+        .map((cnt, idx) => (cnt === maxErr ? `${idx + 1}-savol` : null))
+        .filter(Boolean)
+        .join(', ');
+      hardBox.innerHTML = `<strong>Eng qiyin savol tahlili:</strong> <u>${hardestQs}</u> (${totalStudents} o‘quvchidan ${maxErr} nafari xato qilgan).`;
+      hardBox.classList.remove('hidden');
+    } else {
+      hardBox.classList.add('hidden');
+    }
+
+    const ranked = [...list].sort((a, b) => b.score - a.score || b.percent - a.percent);
+    document.getElementById('resultsTableBody').innerHTML = ranked.map((r, i) => `
+      <tr>
+        <td><strong>${i + 1}</strong></td>
+        <td><strong>${r.name}</strong><br><small style="color:#64748b">${r.time}</small></td>
+        <td>${r.score} / ${r.total}</td>
+        <td><strong>${r.percent}%</strong></td>
+      </tr>
+    `).join('');
+  }
+
+  function exportCSV() {
+    const ex = getActiveExam();
+    if (!ex.results.length) return alert("Hali saqlangan natijalar yo'q.");
+    const ranked = [...ex.results].sort((a, b) => b.score - a.score);
+    let csv = `\uFEFFTest: ${ex.title}\nO'rin;Vaqt;O'quvchi;To'g'ri;Jami;Foiz (%)\n`;
+    ranked.forEach((r, idx) => {
+      csv += `${idx + 1};${r.time};${r.name};${r.score};${r.total};${r.percent}\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${ex.title.replace(/[^a-zA-Z0-9_-]/g, '_')}_Natijalar.csv`;
+    link.click();
+  }
+
+  function clearResults() {
+    const ex = getActiveExam();
+    if (confirm(`"${ex.title}" bo'yicha barcha natijalarni o'chirasizmi?`)) {
+      ex.results = [];
+      saveStore();
+      syncUIWithExam();
+    }
+  }
+
+  function downloadBlankSheet() {
+    const ex = getActiveExam();
+    const qTotal = ex.questionCount;
+    const c = document.getElementById('workCanvas');
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, 800, 1100);
+
+    // 4 burchak markerlari (50x50 piksel, markazlari: 50,50 | 750,50 | 50,1050 | 750,1050)
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(25, 25, 50, 50);
+    ctx.fillRect(725, 25, 50, 50);
+    ctx.fillRect(25, 1025, 50, 50);
+    ctx.fillRect(725, 1025, 50, 50);
+
+    ctx.font = 'bold 23px sans-serif';
+    ctx.fillText(`OFFLINE-SCAN: ${ex.title.toUpperCase()}`, 110, 68);
+    ctx.font = '18px sans-serif';
+    ctx.fillText("O'quvchi F.I.Sh: ____________________________________", 110, 120);
+
+    if (qTotal > 10) {
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(400, 175);
+      ctx.lineTo(400, 960);
+      ctx.stroke();
+    }
+
+    for (let q = 0; q < qTotal; q++) {
+      const coords = getQuestionCoords(q, qTotal);
+      ctx.fillStyle = '#000000';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText(`${q + 1}.`, coords.labelX, coords.y + 7);
+
+      OPTIONS.forEach((opt, optIdx) => {
+        const x = coords.startOptX + optIdx * coords.colGap;
+        ctx.beginPath();
+        ctx.arc(x, coords.y, coords.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '16px sans-serif';
+        ctx.fillText(opt, x - 5, coords.y + 5);
+      });
+    }
+
+    const link = document.createElement('a');
+    link.download = `${ex.title.replace(/[^a-zA-Z0-9_-]/g, '_')}_Varaqa.png`;
+    link.href = c.toDataURL('image/png');
+    link.click();
+  }
+
+  refreshCameraList();
+  syncUIWithExam();
+</script>
+</body>
+</html>
